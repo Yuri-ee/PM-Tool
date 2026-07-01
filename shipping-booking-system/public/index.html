@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — Liners Booking Monitoring System</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="login-page">
+    <div class="login-card">
+      <div class="logo-icon">⚓</div>
+      <h1>Liners Booking Monitoring System</h1>
+      <p class="subtitle">CSR · Dispatching · Documentation · Equipment Control · Billing</p>
+      <div id="alertBox"></div>
+      <form id="loginForm">
+        <div class="form-group" style="margin-bottom:1rem">
+          <label for="username">Username</label>
+          <input type="text" id="username" name="username" required autocomplete="username" placeholder="e.g. csr.mnl">
+        </div>
+        <div class="form-group" style="margin-bottom:1.5rem">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" required autocomplete="current-password" placeholder="password123">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;padding:0.75rem">Sign In</button>
+      </form>
+      <p style="margin-top:1.5rem;font-size:0.75rem;color:#868e96;text-align:center">
+        Demo accounts: admin, csr.mnl, disp.mnl, docs.mnl, ec.ceb, billing<br>
+        Password: <strong>password123</strong>
+      </p>
+    </div>
+  </div>
+  <script src="/js/api.js"></script>
+  <script>
+    (async () => {
+      try {
+        await App.api('/auth/me');
+        window.location.href = '/dashboard.html';
+      } catch { /* not logged in */ }
+    })();
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const alertBox = document.getElementById('alertBox');
+      alertBox.innerHTML = '';
+      const username = document.getElementById('username').value;
+      const password = document.getElementById('password').value;
+      try {
+        await App.api('/auth/login', {
+          method: 'POST',
+          body: JSON.stringify({ username, password }),
+        });
+        window.location.href = '/dashboard.html';
+      } catch (err) {
+        App.showAlert(alertBox, err.message);
+      }
+    });
+  </script>
+</body>
+</html>

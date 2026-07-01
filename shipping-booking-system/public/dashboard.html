@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — Liners Booking System</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div id="app"></div>
+  <script src="/js/api.js"></script>
+  <script>
+    (async () => {
+      const session = await App.requireAuth();
+      if (!session) return;
+
+      const { user, modules } = session;
+      document.getElementById('app').innerHTML = App.renderAppShell(user, modules, null);
+      App.setupLogout();
+
+      const moduleCards = modules.map((m) => {
+        const descriptions = {
+          csr: 'Create bookings (OUT) and confirm consignee details (IN)',
+          dispatching: 'Assign truckers for empty pickup (OUT) and delivery (IN)',
+          documentation: 'Process BL, container activity (OUT) and DO, delivery (IN)',
+          'equipment-control': 'Track empty container return and depot transfers (IN only)',
+          billing: 'Invoice generation and payment status — closes the booking',
+        };
+        return `
+          <a href="${m.path}" class="module-card">
+            <h3>${m.label}</h3>
+            <p>${descriptions[m.key] || ''}</p>
+          </a>
+        `;
+      }).join('');
+
+      document.getElementById('mainContent').innerHTML = `
+        <div class="page-header">
+          <h1>Dashboard</h1>
+        </div>
+        <div class="process-flow">
+          <span class="step">CSR-OUT</span><span class="arrow">→</span>
+          <span class="step">DISP-OUT</span><span class="arrow">→</span>
+          <span class="step">DOCS-OUT</span><span class="arrow">→</span>
+          <span class="step">In Transit</span><span class="arrow">→</span>
+          <span class="step">CSR-IN</span><span class="arrow">→</span>
+          <span class="step">DISP-IN</span><span class="arrow">→</span>
+          <span class="step">DOCS-IN</span><span class="arrow">→</span>
+          <span class="step">EC-IN</span><span class="arrow">→</span>
+          <span class="step">Billing</span>
+        </div>
+        <div class="card">
+          <h2>Welcome, ${user.full_name}</h2>
+          <p style="color:#868e96;margin-bottom:1rem">
+            Branch: <strong>${user.branch_name}</strong> (${user.branch_code}) ·
+            Department: <strong>${user.department_name}</strong>
+          </p>
+          <p style="font-size:0.85rem;margin-bottom:1rem">
+            <strong>OUT/IN model:</strong> Your branch handles <em>Outbound</em> processes for bookings originating here,
+            and <em>Inbound</em> processes for bookings arriving here. Select a module below to begin.
+          </p>
+        </div>
+        <div class="module-grid">${moduleCards}</div>
+      `;
+    })();
+  </script>
+</body>
+</html>
